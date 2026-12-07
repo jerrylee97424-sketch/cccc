@@ -1,0 +1,23 @@
+<!DOCTYPE html> <!-- 宣告 HTML5 文件 -->
+<html lang="zh-Hant"> <!-- 設定繁體中文語系 -->
+<head> <!-- 開始網頁標頭 -->
+<meta charset="UTF-8"> <!-- 設定文字編碼 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 支援行動裝置 -->
+<title>新生兒死亡通報</title> <!-- 設定頁面標題 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- 載入網站樣式 -->
+</head> <!-- 結束網頁標頭 -->
+<body> <!-- 開始網頁主體 -->
+<header class="topbar compact"><div><p class="eyebrow">CASE {{ record.case_code }}</p><h1>新生兒死亡通報</h1><p>出生日期：{{ record.birth_date }}</p></div><a class="button light" href="{{ url_for('index') }}">返回首頁</a></header> <!-- 顯示個案基本資料 -->
+<main class="container narrow"> <!-- 建立表單容器 -->
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %} <!-- 顯示操作提示 -->
+<form class="panel form-grid single" method="POST"> <!-- 建立死亡通報表單 -->
+<label>死亡日期 *<input type="date" name="death_date" required></label> <!-- 輸入死亡日期 -->
+<label>死亡地點<select name="death_place">{% for item in place_options %}<option>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇死亡地點 -->
+<label>死因分類<select name="cause">{% for item in causes %}<option>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇死因分類 -->
+<label>ICD-PM 編碼（選填）<input name="icd_pm" placeholder="可暫時留白"></label> <!-- 輸入選填編碼 -->
+<p class="hint">系統會計算死亡日齡，並限制在出生後 0 至 27 天。</p> <!-- 說明新生兒死亡日齡範圍 -->
+<div class="form-actions"><button class="button" type="submit">送出死亡通報</button><a class="button secondary" href="{{ url_for('index') }}">取消</a></div> <!-- 提供送出及取消按鈕 -->
+</form> <!-- 結束死亡通報表單 -->
+</main> <!-- 結束主要容器 -->
+</body> <!-- 結束網頁主體 -->
+</html> <!-- 結束 HTML 文件 -->

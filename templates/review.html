@@ -1,0 +1,21 @@
+<!DOCTYPE html> <!-- 宣告 HTML5 文件 -->
+<html lang="zh-Hant"> <!-- 設定繁體中文語系 -->
+<head> <!-- 開始網頁標頭 -->
+<meta charset="UTF-8"> <!-- 設定 UTF-8 編碼 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 支援不同螢幕尺寸 -->
+<title>死亡個案審查</title> <!-- 設定瀏覽器標題 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- 載入網站樣式 -->
+</head> <!-- 結束網頁標頭 -->
+<body> <!-- 開始網頁主體 -->
+<header class="topbar compact"><div><p class="eyebrow">CASE {{ record.case_code }}</p><h1>死亡個案審查</h1><p>死亡日齡：{{ record.age_days }} 天・死因：{{ record.cause }}</p></div><a class="button light" href="{{ url_for('index') }}">返回首頁</a></header> <!-- 顯示個案審查資訊 -->
+<main class="container narrow"> <!-- 建立表單容器 -->
+<form class="panel form-grid single" method="POST"> <!-- 建立個案審查表單 -->
+<label>審查狀態<select name="review_status">{% for item in review_options %}<option {% if record.review_status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇審查狀態 -->
+<label>是否可避免<select name="avoidable"><option {% if record.avoidable == '未判定' %}selected{% endif %}>未判定</option><option {% if record.avoidable == '是' %}selected{% endif %}>是</option><option {% if record.avoidable == '否' %}selected{% endif %}>否</option></select></label> <!-- 選擇可避免性 -->
+<label>照護品質問題<textarea name="care_issue" rows="3">{{ record.care_issue }}</textarea></label> <!-- 填寫照護品質問題 -->
+<label>審查建議<textarea name="review_advice" rows="4">{{ record.review_advice }}</textarea></label> <!-- 填寫改善建議 -->
+<div class="form-actions"><button class="button" type="submit">儲存審查結果</button><a class="button secondary" href="{{ url_for('index') }}">取消</a></div> <!-- 提供儲存與取消按鈕 -->
+</form> <!-- 結束審查表單 -->
+</main> <!-- 結束主要容器 -->
+</body> <!-- 結束網頁主體 -->
+</html> <!-- 結束 HTML 文件 -->

@@ -1,0 +1,28 @@
+<!DOCTYPE html> <!-- 宣告 HTML5 文件 -->
+<html lang="zh-Hant"> <!-- 設定繁體中文語系 -->
+<head> <!-- 開始網頁標頭 -->
+<meta charset="UTF-8"> <!-- 設定 UTF-8 編碼 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 支援 Mac 與行動裝置尺寸 -->
+<title>新增出生資料</title> <!-- 設定瀏覽器標題 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- 載入網站樣式 -->
+</head> <!-- 結束網頁標頭 -->
+<body> <!-- 開始網頁主體 -->
+<header class="topbar compact"><div><p class="eyebrow">SDGs 3.2.2</p><h1>新增出生資料</h1><p>請使用匿名個案代號，不要填寫姓名或身分證字號。</p></div><a class="button light" href="{{ url_for('index') }}">返回首頁</a></header> <!-- 顯示頁面標題與返回按鈕 -->
+<main class="container narrow"> <!-- 建立表單容器 -->
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %} <!-- 顯示操作提示 -->
+<form class="panel form-grid" method="POST"> <!-- 建立出生資料表單 -->
+<label>個案代號 *<input name="case_code" placeholder="例如 NB-2026-001" required></label> <!-- 輸入匿名個案代號 -->
+<label>地區／縣市 *<input name="region" placeholder="例如：台中市" required></label> <!-- 輸入縣市 -->
+<label>醫療機構<input name="facility" placeholder="例如：○○醫院"></label> <!-- 輸入醫療機構名稱 -->
+<label>出生日期 *<input type="date" name="birth_date" required></label> <!-- 選擇出生日期 -->
+<label>出生類型 *<select name="birth_type">{% for item in birth_types %}<option>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇活產或死產 -->
+<label>性別<select name="sex">{% for item in sex_options %}<option>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇性別 -->
+<label>孕週 *<input type="number" name="gestational_weeks" min="1" max="45" required></label> <!-- 輸入出生時孕週 -->
+<label>出生體重（公克）*<input type="number" name="birth_weight" min="100" max="7000" required></label> <!-- 輸入出生體重 -->
+<label>分娩方式<select name="delivery">{% for item in delivery_options %}<option>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇分娩方式 -->
+<label>出生地點<select name="birth_place">{% for item in place_options %}<option>{{ item }}</option>{% endfor %}</select></label> <!-- 選擇出生地點 -->
+<div class="form-actions"><button class="button" type="submit">儲存出生資料</button><a class="button secondary" href="{{ url_for('index') }}">取消</a></div> <!-- 提供儲存及取消按鈕 -->
+</form> <!-- 結束出生資料表單 -->
+</main> <!-- 結束主要容器 -->
+</body> <!-- 結束網頁主體 -->
+</html> <!-- 結束 HTML 文件 -->

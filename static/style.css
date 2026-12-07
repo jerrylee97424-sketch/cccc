@@ -1,0 +1,151 @@
+/* 全站套用一致的盒模型 */
+* { box-sizing: border-box; } /* 將內距與框線納入元素寬度計算 */
+/* 設定網頁背景、字體與預設文字顏色 */
+body { margin: 0; background: #f3f6fa; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; line-height: 1.6; } /* 設定整體版面 */
+/* 設定頁面頂端深色標題區 */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 34px max(5vw, 24px); background: linear-gradient(120deg, #123b56, #176b73); color: white; } /* 建立頂端主視覺 */
+/* 縮小子頁面的標題區高度 */
+.topbar.compact { padding-top: 24px; padding-bottom: 24px; } /* 調整子頁標題區 */
+/* 設定主標題字級與間距 */
+h1 { margin: 4px 0; font-size: clamp(1.7rem, 4vw, 2.5rem); } /* 顯示主標題 */
+/* 設定小型英文眉標 */
+.eyebrow { margin: 0; color: #b9e4df; font-size: .75rem; font-weight: 800; letter-spacing: .12em; } /* 顯示分類標籤 */
+/* 在白色區塊使用深色眉標 */
+.eyebrow.dark { color: #197278; } /* 調整眉標顏色 */
+/* 設定主要內容最大寬度 */
+.container { width: min(1180px, 92%); margin: 28px auto 60px; } /* 置中主內容 */
+/* 設定表單頁窄版寬度 */
+.container.narrow { width: min(760px, 92%); } /* 限制表單寬度 */
+/* 設定白底卡片 */
+.panel, .stat-card { padding: 22px; border: 1px solid #e1e8ef; border-radius: 18px; background: white; box-shadow: 0 8px 24px rgba(21, 45, 68, .045); } /* 建立內容卡片 */
+/* 設定卡片標題 */
+h2 { margin: 0 0 12px; font-size: 1.2rem; } /* 統一區塊標題 */
+/* 設定統計卡片排列 */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0; } /* 建立四欄統計區 */
+/* 設定統計卡片標籤 */
+.stat-card span, .stat-card small { display: block; color: #64748b; } /* 分開標籤與補充文字 */
+/* 強調統計數字 */
+.stat-card strong { display: block; margin: 7px 0; color: #155e63; font-size: 2rem; } /* 顯示大數字 */
+/* 設定小字說明 */
+small, .muted { color: #64748b; } /* 使用柔和文字顏色 */
+/* 設定官方資料區塊與圖表區塊間距 */
+.official-panel, .chart-panel { margin: 18px 0; } /* 區隔主要資料區 */
+/* 設定區塊標題列 */
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; } /* 左右排列標題與狀態 */
+/* 設定官方同步狀態資訊欄 */
+.sync-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 8px; } /* 建立三欄同步資訊 */
+/* 設定同步資訊小卡 */
+.sync-grid div { padding: 13px; border-radius: 12px; background: #f1f7f8; } /* 顯示資訊底色 */
+/* 設定同步資訊標籤 */
+.sync-grid small { display: block; } /* 標籤獨立一行 */
+/* 設定同步資訊內容 */
+.sync-grid strong { display: block; overflow-wrap: anywhere; } /* 避免長日期超出卡片 */
+/* 設定按鈕群組 */
+.toolbar, .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; } /* 橫向排列按鈕 */
+/* 設定主要按鈕外觀 */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 16px; border: 0; border-radius: 10px; background: #176b73; color: white; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; } /* 建立主要按鈕 */
+/* 設定次要按鈕外觀 */
+.button.secondary { border: 1px solid #cbd5e1; background: white; color: #334155; } /* 建立次要按鈕 */
+/* 設定頂端淺色按鈕 */
+.button.light { background: white; color: #155e63; } /* 建立反白按鈕 */
+/* 設定滑鼠移入按鈕效果 */
+.button:hover { filter: brightness(.94); } /* 提供互動回饋 */
+/* 設定同步檔案上傳表單 */
+.upload-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5eaf0; } /* 分隔手動匯入區 */
+/* 設定上傳欄位 */
+.upload-form label { display: grid; gap: 6px; color: #475569; } /* 讓檔案欄位直向排列 */
+/* 設定提示文字 */
+.hint { color: #64748b; font-size: .9rem; } /* 顯示說明資訊 */
+/* 設定狀態徽章 */
+.status, .tag { display: inline-block; padding: 6px 11px; border-radius: 999px; background: #eef2f7; color: #475569; font-size: .82rem; font-weight: 700; } /* 顯示狀態標籤 */
+/* 設定成功狀態顏色 */
+.status.good { background: #dcfce7; color: #166534; } /* 顯示成功狀態 */
+/* 設定警示狀態顏色 */
+.status.danger { background: #fee2e2; color: #991b1b; } /* 顯示警示狀態 */
+/* 設定中性狀態顏色 */
+.status.neutral { background: #e2e8f0; color: #475569; } /* 顯示中性狀態 */
+/* 設定目標值資訊列 */
+.target-panel { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 18px 0; } /* 左右呈現目標與狀態 */
+/* 設定圖表高度 */
+.chart-wrap { position: relative; height: 360px; width: 100%; } /* 保持圖表易讀尺寸 */
+/* 設定最新年度數值區 */
+.latest-number { display: grid; text-align: right; } /* 將最新年度數值靠右 */
+/* 強調最新年度死亡率 */
+.latest-number strong { color: #176b73; font-size: 1.25rem; } /* 顯示最新統計值 */
+/* 設定無資料提示框 */
+.empty-state { padding: 36px 18px; border: 1px dashed #b8c7d3; border-radius: 14px; color: #64748b; text-align: center; } /* 顯示無資料說明 */
+/* 設定表格外層可橫向捲動 */
+.table-wrap { width: 100%; overflow-x: auto; margin-top: 12px; } /* 避免表格擠壓版面 */
+/* 設定資料表格 */
+table { width: 100%; border-collapse: collapse; white-space: nowrap; } /* 合併表格邊線 */
+/* 設定表格儲存格 */
+th, td { padding: 11px 12px; border-bottom: 1px solid #e8edf2; text-align: left; } /* 增加表格閱讀空間 */
+/* 設定表頭背景 */
+th { background: #f5f8fa; color: #475569; font-size: .88rem; } /* 強化表頭 */
+/* 設定表格次要文字 */
+.table-small { display: block; } /* 將機構名稱換行顯示 */
+/* 設定雙欄分析區 */
+.two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; } /* 建立雙欄版面 */
+/* 設定早晚期統計數字排列 */
+.mini-stats { display: flex; justify-content: space-between; gap: 14px; } /* 左右排列早晚期數字 */
+/* 設定早晚期統計數字強調 */
+.mini-stats b { display: block; color: #176b73; font-size: 1.7rem; } /* 顯示統計數字 */
+/* 設定死因長條列 */
+.bar-row { display: grid; grid-template-columns: 105px 1fr 24px; align-items: center; gap: 8px; margin: 10px 0; } /* 建立死因長條版面 */
+/* 設定死因長條背景 */
+.bar-track { height: 9px; overflow: hidden; border-radius: 9px; background: #e8eef2; } /* 顯示長條底色 */
+/* 設定死因長條填色 */
+.bar-track i { display: block; height: 100%; border-radius: inherit; background: #3c9b91; } /* 顯示死因比例 */
+/* 設定表單網格 */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } /* 建立雙欄輸入表單 */
+/* 設定單欄表單 */
+.form-grid.single { grid-template-columns: 1fr; } /* 讓通報表單單欄顯示 */
+/* 設定表單標籤 */
+.form-grid label { display: grid; gap: 6px; color: #475569; font-weight: 600; } /* 將標籤與輸入框分行 */
+/* 設定表單輸入欄位 */
+input, select, textarea { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; color: #1e293b; font: inherit; } /* 統一表單欄位外觀 */
+/* 設定表單文字區高度 */
+textarea { resize: vertical; } /* 允許使用者調整文字區高度 */
+/* 讓表單按鈕跨越整行 */
+.form-actions { grid-column: 1 / -1; } /* 跨越表單所有欄位 */
+/* 設定提示訊息區 */
+.alert { margin: 12px 0; padding: 12px 15px; border-radius: 10px; background: #e0f2fe; color: #075985; } /* 顯示一般提示 */
+/* 設定成功提示 */
+.alert.success { background: #dcfce7; color: #166534; } /* 顯示成功訊息 */
+/* 設定錯誤提示 */
+.alert.error { background: #fee2e2; color: #991b1b; } /* 顯示錯誤訊息 */
+/* 設定錯誤細節區 */
+.error-details { color: #991b1b; font-size: .9rem; } /* 讓錯誤細節醒目 */
+/* 設定資料品質問題清單 */
+.problem-list { color: #9f1239; } /* 使用警示文字顏色 */
+/* 設定成功文字 */
+.success-text { color: #166534; } /* 使用成功文字顏色 */
+/* 設定個案操作連結 */
+.actions a { display: inline-block; margin-right: 8px; color: #176b73; font-weight: 700; } /* 強調操作連結 */
+/* 設定頁尾隱私提醒 */
+footer { margin-top: 28px; color: #64748b; font-size: .85rem; text-align: center; } /* 顯示頁尾說明 */
+/* 在中等螢幕將統計卡片改成兩欄 */
+@media (max-width: 850px) { .cards { grid-template-columns: repeat(2, 1fr); } .topbar { align-items: flex-start; } } /* 平板版面調整 */
+/* 在手機上將多欄版面改為單欄 */
+@media (max-width: 620px) { .topbar, .target-panel, .section-heading { align-items: flex-start; flex-direction: column; } .two-column, .form-grid, .sync-grid { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr 1fr; } .chart-wrap { height: 280px; } .latest-number { text-align: left; } } /* 手機版面調整 */
+
+/* 中文註解：設定全球資料庫搜尋與比較表單的彈性排列。 */
+.global-search { /* 中文註解：建立全球搜尋表單容器。 */
+    display: flex; /* 中文註解：讓表單欄位橫向排列。 */
+    flex-wrap: wrap; /* 中文註解：螢幕較窄時自動換行。 */
+    align-items: end; /* 中文註解：讓輸入欄位與按鈕底部對齊。 */
+    gap: 12px; /* 中文註解：設定欄位之間的間距。 */
+    margin: 16px 0; /* 中文註解：設定表單上下留白。 */
+} /* 中文註解：結束表單容器樣式。 */
+.global-search label { /* 中文註解：設定表單標籤寬度。 */
+    flex: 1 1 220px; /* 中文註解：欄位可伸縮並保留基本寬度。 */
+} /* 中文註解：結束標籤樣式。 */
+.global-search input, .global-search select { /* 中文註解：統一輸入框與下拉選單外觀。 */
+    display: block; /* 中文註解：讓控制項獨立佔據一行。 */
+    width: 100%; /* 中文註解：控制項填滿標籤寬度。 */
+    margin-top: 6px; /* 中文註解：與標籤文字保持間距。 */
+    padding: 11px; /* 中文註解：增加輸入區域方便操作。 */
+    border: 1px solid #d6dce5; /* 中文註解：設定淺色邊框。 */
+    border-radius: 8px; /* 中文註解：設定圓角外觀。 */
+    font: inherit; /* 中文註解：沿用網站字體設定。 */
+} /* 中文註解：結束輸入控制項樣式。 */

@@ -1,0 +1,97 @@
+<!DOCTYPE html> <!-- 中文註解：宣告 HTML5 文件格式。 -->
+<html lang="zh-Hant"> <!-- 中文註解：設定網頁語系為繁體中文。 -->
+<head> <!-- 中文註解：開始網頁標頭。 -->
+<meta charset="UTF-8"> <!-- 中文註解：使用 UTF-8 編碼顯示中文。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 中文註解：支援電腦與行動裝置畫面。 -->
+<title>全球新生兒死亡率資料庫</title> <!-- 中文註解：設定瀏覽器分頁標題。 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- 中文註解：載入原系統共用樣式。 -->
+<!-- 中文註解：折線圖改用瀏覽器內建 SVG 繪製，不依賴外部 CDN。 -->
+<style>/* 中文註解：設定中文字型及 SVG 圖表的響應式外觀。 */ body,input,select,button{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;} .svg-chart{width:100%;min-height:360px;overflow-x:auto;} .svg-chart svg{display:block;max-width:100%;font-family:inherit;} .global-search input{font-family:inherit;} </style> <!-- 中文註解：結束自訂中文字型與圖表樣式。 -->
+</head> <!-- 中文註解：結束網頁標頭。 -->
+<body> <!-- 中文註解：開始網頁主體。 -->
+<header class="topbar"> <!-- 中文註解：建立頁面頂端標題區。 -->
+<div><p class="eyebrow">SDG 3.2.2｜GLOBAL DATA</p><h1>全球新生兒死亡率資料庫</h1><p>世界銀行官方年度估計・各國歷年查詢・國際比較</p></div> <!-- 中文註解：顯示全球資料庫名稱與功能說明。 -->
+<div class="toolbar"><a class="button light" href="{{ url_for('global_data.country_solutions') }}">各國改善方案</a><a class="button light" href="{{ url_for('index') }}">返回系統首頁</a></div> <!-- 中文註解：提供返回原本管理系統首頁的連結。 -->
+</header> <!-- 中文註解：結束頁面頂端標題區。 -->
+<main class="container"> <!-- 中文註解：建立主要內容區。 -->
+{% with messages = get_flashed_messages(with_categories=true) %} <!-- 中文註解：讀取後端更新成功或失敗訊息。 -->
+{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %} <!-- 中文註解：逐筆顯示資料更新訊息。 -->
+{% endwith %} <!-- 中文註解：結束訊息顯示區。 -->
+<section class="panel"> <!-- 中文註解：建立資料來源與同步狀態卡片。 -->
+<div class="section-heading"><div><p class="eyebrow dark">WORLD BANK OPEN DATA</p><h2>全球資料來源與同步狀態</h2><p class="muted">指標：SH.DYN.NMRT｜新生兒死亡率（每千名活產）</p></div><span class="status {{ 'good' if cache.records else 'neutral' }}">{{ '已有快取資料' if cache.records else '尚未取得資料' }}</span></div> <!-- 中文註解：顯示 API 指標代碼與資料狀態。 -->
+<div class="sync-grid"><div><small>本機最後更新時間</small><strong>{{ cache.last_updated or '尚未更新' }}</strong></div><div><small>資料筆數</small><strong>{{ cache.records|length }} 筆</strong></div><div><small>最新統計年度</small><strong>{{ latest_common_year or '尚無資料' }}</strong></div></div> <!-- 中文註解：顯示更新時間、資料筆數及最新統計年度。 -->
+<p class="hint">{{ notice }}</p> <!-- 中文註解：顯示資料載入或同步結果。 -->
+<div class="toolbar"><form method="POST" action="{{ url_for('global_data.global_sync') }}"><button class="button" type="submit">立即更新世界銀行資料</button></form><a class="button secondary" href="{{ source_url }}" target="_blank" rel="noopener">開啟官方資料來源 ↗</a><a class="button secondary" href="{{ url_for('global_data.global_export') }}">下載完整 CSV</a></div> <!-- 中文註解：提供手動更新、官方來源及 CSV 匯出功能。 -->
+<p class="hint">世界銀行此指標為年度估計值，並非即時死亡通報；最新可用年度以官方發布為準。資料來源採 UN IGME 估計值，更新時會保留統計年度與下載時間。</p> <!-- 中文註解：說明年度資料的時效限制與統計來源。 -->
+</section> <!-- 中文註解：結束資料來源與同步狀態卡片。 -->
+
+<!-- 常用分析功能區：先比較多國，再查看單一國家歷年趨勢。 -->
+<section class="panel"> <!-- 中文註解：建立多國比較查詢區。 -->
+<h2>多國歷年死亡率比較</h2> <!-- 中文註解：顯示多國比較功能標題。 -->
+<form method="GET" action="{{ url_for('global_data.global_home') }}" class="global-search"><label>比較國家（支援中文／英文，可用逗號、頓號或分號分隔）<input type="text" name="compare" value="{{ compare_text }}" placeholder="例如：台灣、日本、奈及利亞 或 Taiwan,Japan,Nigeria"></label><label>起始年度<input type="number" name="start_year" min="1960" max="2030" value="{{ start_year }}"></label><label>結束年度<input type="number" name="end_year" min="1960" max="2030" value="{{ end_year }}"></label><button class="button" type="submit">比較國家</button></form> <!-- 中文註解：支援多國中英文名稱及多種標點分隔。 -->
+{% if compare_rows %}<div class="chart-wrap"><div id="compareChart" class="svg-chart" role="img" aria-label="多國新生兒死亡率比較折線圖"></div></div>{% if compare_unmatched %}<p class="alert error">以下國家無法辨識：{{ compare_unmatched|join("、") }}。請確認國名或改用英文名稱。</p>{% endif %}{% elif compare_unmatched %}<p class="alert error">找不到符合的國家：{{ compare_unmatched|join("、") }}。可輸入台灣、日本、奈及利亞等中文名稱，或使用英文名稱。</p>{% else %}<p class="muted">請輸入要比較的國家，例如：台灣、日本、奈及利亞；也可以輸入 Taiwan, Japan, Nigeria。</p>{% endif %} <!-- 中文註解：有比較資料時顯示多國折線圖。 -->
+</section> <!-- 中文註解：結束多國比較查詢區。 -->
+
+<section class="panel"> <!-- 中文註解：建立單一國家歷年趨勢查詢區。 -->
+<h2>指定國家歷年死亡率趨勢</h2> <!-- 中文註解：顯示單一國家歷年查詢標題。 -->
+<form method="GET" action="{{ url_for('global_data.global_home') }}" class="global-search"><label>選擇國家<select name="country"><option value="">請選擇國家</option>{% for country in countries %}<option value="{{ country }}" {% if selected_country == country %}selected{% endif %}>{{ display_country(country) }}（{{ country }}）</option>{% endfor %}</select></label><label>起始年度<input type="number" name="start_year" min="1960" max="2030" value="{{ start_year }}"></label><label>結束年度<input type="number" name="end_year" min="1960" max="2030" value="{{ end_year }}"></label><button class="button" type="submit">查詢歷年資料</button></form> <!-- 中文註解：提供國家與年度範圍查詢表單。 -->
+{% if history %}<div class="chart-wrap"><div id="countryChart" class="svg-chart" role="img" aria-label="指定國家歷年新生兒死亡率折線圖"></div></div><div class="table-wrap"><table><thead><tr><th>年度</th><th>死亡率（‰）</th></tr></thead><tbody>{% for row in history %}<tr><td>{{ row.year }}</td><td>{{ '%.3f'|format(row.rate) }}</td></tr>{% endfor %}</tbody></table></div>{% elif selected_country %}<p class="muted">所選國家在此年度範圍內沒有資料。</p>{% else %}<p class="muted">請選擇國家並設定年度範圍，即可查看歷年趨勢。</p>{% endif %} <!-- 中文註解：有資料時顯示折線圖與年度表，否則顯示操作提示。 -->
+</section> <!-- 中文註解：結束單一國家歷年趨勢區。 -->
+<section class="panel"> <!-- 中文註解：建立國家搜尋區。 -->
+<h2>全球國家最新可用資料查詢</h2> <!-- 中文註解：顯示國家搜尋功能標題。 -->
+<form method="GET" action="{{ url_for('global_data.global_home') }}" class="global-search"><label>國家名稱搜尋<input type="search" name="q" value="{{ query }}" placeholder="輸入英文或中文國家名稱"></label><button class="button" type="submit">搜尋國家</button><a class="button secondary" href="{{ url_for('global_data.global_home') }}">清除</a></form> <!-- 中文註解：提供國家名稱搜尋與清除條件功能。 -->
+<div class="table-wrap"><table><thead><tr><th>國家／地區</th><th>最新年度</th><th>新生兒死亡率（‰）</th><th>指標</th></tr></thead><tbody>{% for row in country_rows %}<tr><td><strong>{{ display_country(row.country) }}</strong><small class="table-small">{{ row.country_code }}｜{{ row.country }}</small></td><td>{{ row.year }}</td><td>{{ '%.3f'|format(row.rate) }}</td><td>SDG 3.2.2</td></tr>{% else %}<tr><td colspan="4">沒有符合條件的國家資料，請先更新官方資料。</td></tr>{% endfor %}</tbody></table></div> <!-- 中文註解：列出符合搜尋條件的國家最新死亡率。 -->
+<p class="hint">本表依各國各自最新可用年度顯示；不同國家的年度可能不同，跨國排名請參考下方共同年度排行榜。</p> <!-- 中文註解：提醒最新可用年度不一定相同。 -->
+</section> <!-- 中文註解：結束國家搜尋區。 -->
+<section class="panel"> <!-- 中文註解：建立共同年度全球排名區。 -->
+<div class="section-heading"><div><h2>全球新生兒死亡率排名</h2><p class="muted">共同統計年度：{{ latest_common_year or '尚無資料' }}｜單位：‰</p></div></div> <!-- 中文註解：標示排行榜採用的共同統計年度。 -->
+<div class="table-wrap"><table><thead><tr><th>排名</th><th>國家</th><th>死亡率（‰）</th><th>與 SDG 12‰ 目標差距</th></tr></thead><tbody>{% for row in ranking %}<tr><td>{{ loop.index }}</td><td><strong>{{ display_country(row.country) }}</strong><small class="table-small">{{ row.country }}</small></td><td>{{ '%.3f'|format(row.rate) }}</td><td>{{ '%+.3f'|format(row.rate - 12) }}</td></tr>{% else %}<tr><td colspan="4">目前沒有排行榜資料。</td></tr>{% endfor %}</tbody></table></div> <!-- 中文註解：依共同年度死亡率由高到低顯示國家排名。 -->
+</section> <!-- 中文註解：結束共同年度全球排名區。 -->
+<footer>資料指標：World Bank WDI SH.DYN.NMRT；原始估計來源為 UN IGME。此資料為年度估計值，不可視為即時個案死亡通報；本系統僅供課堂專題與研究展示。</footer> <!-- 中文註解：顯示官方資料來源與使用限制。 -->
+</main> <!-- 中文註解：結束主要內容區。 -->
+<script> // 中文註解：開始使用原生 SVG 繪製歷年死亡率折線圖，避免外部圖表套件載入失敗。
+const historyLabels = {{ history|map(attribute='year')|list|tojson }}; // 中文註解：取得單一國家的年度陣列。
+const historyRates = {{ history|map(attribute='rate')|list|tojson }}; // 中文註解：取得單一國家的死亡率陣列。
+const compareData = {{ compare_rows|tojson }}; // 中文註解：取得後端已完成國名解析的多國比較資料。
+const compareNames = {{ compare_names|tojson }}; // 中文註解：取得成功辨識的正式國名清單。
+const compareLabels = {{ compare_labels|tojson }}; // 中文註解：取得各國繁體中文顯示名稱。
+function drawLineChart(containerId, series, titleText) { // 中文註解：建立可重複使用的 SVG 折線圖繪製函式。
+  const container = document.getElementById(containerId); // 中文註解：取得要放置圖表的網頁容器。
+  if (!container || !series.length) return; // 中文註解：沒有容器或資料時停止繪圖。
+  const width = Math.max(container.clientWidth || 720, 320); // 中文註解：依容器寬度設定圖表寬度。
+  const height = 360; // 中文註解：設定圖表高度。
+  const margin = {top: 34, right: 24, bottom: 58, left: 66}; // 中文註解：設定圖表四周留白。
+  const allYears = [...new Set(series.flatMap(item => item.points.map(point => point.year)))].sort((a,b) => a-b); // 中文註解：合併所有系列的年度並由小到大排序。
+  const allValues = series.flatMap(item => item.points.map(point => point.rate)).filter(value => Number.isFinite(value)); // 中文註解：取得所有有效死亡率數值。
+  if (!allYears.length || !allValues.length) { container.textContent = '目前沒有可繪製的年度資料。'; return; } // 中文註解：沒有有效資料時顯示明確提示。
+  const minYear = Math.min(...allYears); // 中文註解：取得最早統計年度。
+  const maxYear = Math.max(...allYears); // 中文註解：取得最晚統計年度。
+  const maxValue = Math.max(...allValues) * 1.08 || 1; // 中文註解：計算縱軸上限並預留圖表空間。
+  const x = year => margin.left + (maxYear === minYear ? 0.5 : (year-minYear)/(maxYear-minYear)) * (width-margin.left-margin.right); // 中文註解：將年度轉換成 SVG 橫軸座標。
+  const y = value => height-margin.bottom-(value/maxValue)*(height-margin.top-margin.bottom); // 中文註解：將死亡率轉換成 SVG 縱軸座標。
+  const ns = 'http://www.w3.org/2000/svg'; // 中文註解：設定 SVG 標準命名空間。
+  const svg = document.createElementNS(ns, 'svg'); // 中文註解：建立 SVG 圖表元素。
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`); // 中文註解：設定圖表座標範圍。
+  svg.setAttribute('width', '100%'); // 中文註解：讓圖表符合容器寬度。
+  svg.setAttribute('height', String(height)); // 中文註解：設定圖表高度。
+  svg.setAttribute('role', 'img'); // 中文註解：提供輔助閱讀器圖像語意。
+  function add(tag, attrs, text) { const node = document.createElementNS(ns, tag); Object.entries(attrs || {}).forEach(([key,value]) => node.setAttribute(key, value)); if (text !== undefined) node.textContent = text; svg.appendChild(node); return node; } // 中文註解：建立 SVG 元素並設定屬性及文字。
+  add('text', {x: margin.left, y: 20, 'font-size': 13, fill: 'currentColor'}, titleText); // 中文註解：顯示圖表標題。
+  for (let tick=0; tick<=4; tick++) { const value=maxValue*tick/4; const yy=y(value); add('line',{x1:margin.left,y1:yy,x2:width-margin.right,y2:yy,stroke:'#d8dee8','stroke-dasharray':'3 4'}); add('text',{x:margin.left-10,y:yy+4,'text-anchor':'end','font-size':11,fill:'currentColor'},value.toFixed(1)); } // 中文註解：繪製縱軸刻度與水平格線。
+  add('line',{x1:margin.left,y1:margin.top,x2:margin.left,y2:height-margin.bottom,stroke:'currentColor'}); // 中文註解：繪製縱軸。
+  add('line',{x1:margin.left,y1:height-margin.bottom,x2:width-margin.right,y2:height-margin.bottom,stroke:'currentColor'}); // 中文註解：繪製橫軸。
+  const yearStep=Math.max(1,Math.ceil(allYears.length/8)); // 中文註解：依年度數量決定橫軸標籤間隔。
+  allYears.forEach((year,index)=>{if(index%yearStep===0||index===allYears.length-1){add('text',{x:x(year),y:height-margin.bottom+22,'text-anchor':'middle','font-size':11,fill:'currentColor'},String(year));}}); // 中文註解：顯示年度刻度標籤。
+  const palette=['#2563eb','#dc6b32','#15966b','#9256b5','#c13d68','#64748b','#a07822','#0891b2','#6b7280','#7c3aed']; // 中文註解：設定不同國家折線的辨識顏色。
+  series.forEach((item,index)=>{const color=palette[index%palette.length]; const points=item.points.filter(point=>Number.isFinite(point.rate)).sort((a,b)=>a.year-b.year); if(!points.length)return; const path=points.map((point,i)=>`${i?'L':'M'} ${x(point.year)} ${y(point.rate)}`).join(' '); add('path',{d:path,fill:'none',stroke:color,'stroke-width':2.8,'stroke-linejoin':'round','stroke-linecap':'round'}); points.forEach(point=>add('circle',{cx:x(point.year),cy:y(point.rate),r:3.2,fill:color})); }); // 中文註解：依各國資料繪製折線與資料點。
+  const legendY=height-12; let legendX=margin.left; series.forEach((item,index)=>{const color=palette[index%palette.length]; add('line',{x1:legendX,y1:legendY-4,x2:legendX+18,y2:legendY-4,stroke:color,'stroke-width':3}); add('text',{x:legendX+23,y:legendY,'font-size':11,fill:'currentColor'},item.name); legendX+=Math.min(150, item.name.length*14+42); }); // 中文註解：繪製各國圖例名稱。
+  container.replaceChildren(svg); // 中文註解：將完成的 SVG 圖表放入網頁。
+} // 中文註解：結束 SVG 折線圖繪製函式。
+const historyPoints = historyLabels.map((year,index)=>({year:Number(year),rate:Number(historyRates[index])})); // 中文註解：整理單一國家歷年資料點。
+if (historyPoints.length) drawLineChart('countryChart',[{name:'新生兒死亡率（‰）',points:historyPoints}],'指定國家歷年新生兒死亡率'); // 中文註解：有單一國家資料時繪製折線圖。
+const compareSeries = compareNames.map(name=>({name:compareLabels[name] || name,points:compareData.filter(row=>row.country===name).map(row=>({year:Number(row.year),rate:Number(row.rate)}))})).filter(item=>item.points.length); // 中文註解：依每個成功辨識的國家整理多國年度資料。
+if (compareSeries.length) drawLineChart('compareChart',compareSeries,'多國歷年新生兒死亡率比較（‰）'); // 中文註解：有多國資料時繪製比較折線圖。
+window.addEventListener('resize',()=>{if(historyPoints.length)drawLineChart('countryChart',[{name:'新生兒死亡率（‰）',points:historyPoints}],'指定國家歷年新生兒死亡率');if(compareSeries.length)drawLineChart('compareChart',compareSeries,'多國歷年新生兒死亡率比較（‰）');}); // 中文註解：視窗大小改變時重新繪製圖表。
+</script> <!-- 中文註解：結束原生 SVG 圖表程式。 -->
+</body> <!-- 中文註解：結束網頁主體。 -->
+</html> <!-- 中文註解：結束 HTML 文件。 -->

@@ -1,0 +1,41 @@
+<!DOCTYPE html> <!-- 中文註解：宣告 HTML5 文件格式。 -->
+<html lang="zh-Hant"> <!-- 中文註解：設定網頁語系為繁體中文。 -->
+<head> <!-- 中文註解：開始網頁標頭。 -->
+<meta charset="UTF-8"> <!-- 中文註解：使用 UTF-8 編碼顯示繁體中文。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 中文註解：讓手機與電腦都能正常瀏覽。 -->
+<title>各國新生兒死亡率改善方案</title> <!-- 中文註解：設定瀏覽器分頁名稱。 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- 中文註解：沿用原系統共用樣式。 -->
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}.solution-card{margin:18px 0;padding:22px;border:1px solid #dce3ed;border-radius:14px;background:#fff}.solution-card h3{margin:0 0 8px}.solution-card ul{padding-left:24px;line-height:1.8}.solution-meta{display:flex;gap:12px;flex-wrap:wrap;color:#526174;font-size:.92rem}.level{display:inline-block;padding:5px 10px;border-radius:20px;background:#edf2f8;font-weight:700}.solution-card .priority{font-weight:700;color:#1f3d5b}.notice{padding:14px;border-left:4px solid #c18a31;background:#fff8e9;border-radius:6px;line-height:1.7}.search-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.search-row label{flex:1;min-width:220px}.search-row input{width:100%;padding:11px;border:1px solid #ccd5e0;border-radius:8px}</style> <!-- 中文註解：設定改善方案卡片、搜尋欄位與注意事項的版面。 -->
+</head> <!-- 中文註解：結束網頁標頭。 -->
+<body> <!-- 中文註解：開始網頁主體。 -->
+<header class="topbar"> <!-- 中文註解：建立頁面標題區。 -->
+<div><p class="eyebrow">SDG 3.2.2｜COUNTRY ACTION PLAN</p><h1>各國新生兒死亡率改善方案</h1><p>依各國最新可用年度資料，整理政策優先順序與可執行措施</p></div> <!-- 中文註解：說明此頁的分析目的。 -->
+<a class="button light" href="{{ url_for('global_data.global_home') }}">返回全球資料庫</a> <!-- 中文註解：提供返回全球資料分析頁面的連結。 -->
+</header> <!-- 中文註解：結束頁面標題區。 -->
+<main class="container"> <!-- 中文註解：建立主要內容區。 -->
+<section class="panel"> <!-- 中文註解：建立指標說明與搜尋區。 -->
+<h2>分析依據</h2> <!-- 中文註解：顯示分析依據標題。 -->
+<p>新生兒死亡率＝出生未滿 28 天死亡數／活產數 × 1,000。SDG 3.2.2 目標為每千名活產不超過 12 人。</p> <!-- 中文註解：說明指標定義與國際目標。 -->
+<p class="muted">資料來源：World Bank WDI 指標 SH.DYN.NMRT（原始估計來源 UN IGME）。最後更新：{{ last_updated or '尚未更新' }}。{{ notice }}</p> <!-- 中文註解：顯示資料來源、更新時間及載入狀態。 -->
+<form method="GET" class="search-row"> <!-- 中文註解：建立國家搜尋表單。 -->
+<label>搜尋國家／地區<input type="search" name="q" value="{{ query }}" placeholder="輸入中文、英文國名或國家代碼"></label> <!-- 中文註解：允許使用者搜尋想了解的國家。 -->
+<button class="button" type="submit">搜尋</button> <!-- 中文註解：送出國家篩選條件。 -->
+<a class="button secondary" href="{{ url_for('global_data.country_solutions') }}">清除</a> <!-- 中文註解：清除搜尋條件並顯示所有國家。 -->
+</form> <!-- 中文註解：結束國家搜尋表單。 -->
+</section> <!-- 中文註解：結束分析依據區。 -->
+<div class="notice"><strong>重要提醒：</strong>死亡率級距只能協助判斷改善工作的優先程度，不能單憑這個數字斷定某國死亡原因。實際政策應再搭配早產比例、出生體重、感染、產前照護、分娩地點、醫療可近性及死亡個案審查資料，並由當地衛生主管機關評估。</div> <!-- 中文註解：避免將統計相關性誤當成國家問題診斷。 -->
+{% for row in rows %} <!-- 中文註解：逐一顯示各國最新死亡率與對應改善措施。 -->
+<section class="solution-card"> <!-- 中文註解：建立單一國家的改善方案卡片。 -->
+<h3>{{ row.display_name }} <small>（{{ row.country_code }}｜{{ row.country }}）</small></h3> <!-- 中文註解：顯示中文國名、國家代碼及英文正式名稱。 -->
+<div class="solution-meta"><span>最新年度：{{ row.year }}</span><span>死亡率：<strong>{{ '%.3f'|format(row.rate) }}‰</strong></span><span>與 12‰ 目標差距：{{ '%+.3f'|format(row.gap) }}</span><span class="level">{{ row.level }}</span></div> <!-- 中文註解：呈現最新年度、死亡率、目標差距及風險級距。 -->
+<p class="priority">建議優先方向：{{ row.priority }}</p> <!-- 中文註解：顯示此死亡率級距最優先處理的政策方向。 -->
+<strong>建議改善措施</strong> <!-- 中文註解：標示具體措施清單。 -->
+<ul>{% for action in row.actions %}<li>{{ action }}</li>{% endfor %}</ul> <!-- 中文註解：逐項列出適用於此級距的政策措施。 -->
+</section> <!-- 中文註解：結束單一國家改善方案卡片。 -->
+{% else %} <!-- 中文註解：搜尋結果為空時顯示提示。 -->
+<section class="panel"><p>目前沒有符合條件的國家資料。請先到全球資料庫更新世界銀行資料，或調整搜尋名稱。</p></section> <!-- 中文註解：說明查無資料的可能原因。 -->
+{% endfor %} <!-- 中文註解：結束逐國顯示。 -->
+<footer>改善措施為依公共衛生常見介入策略整理的課堂研究建議，不代表世界銀行或 UN IGME 對個別國家的官方政策建議。此系統僅供教學與研究展示。</footer> <!-- 中文註解：說明建議性質與系統使用限制。 -->
+</main> <!-- 中文註解：結束主要內容區。 -->
+</body> <!-- 中文註解：結束網頁主體。 -->
+</html> <!-- 中文註解：結束 HTML 文件。 -->

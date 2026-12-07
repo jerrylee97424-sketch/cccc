@@ -1,0 +1,63 @@
+<!DOCTYPE html> <!-- 宣告 HTML5 文件格式 -->
+<html lang="zh-Hant"> <!-- 指定繁體中文語系 -->
+<head> <!-- 開始網頁標頭 -->
+<meta charset="UTF-8"> <!-- 設定 UTF-8 編碼以正確顯示中文 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 讓頁面適應 Mac、平板與手機螢幕 -->
+<title>台灣新生兒死亡率管理系統</title> <!-- 設定瀏覽器分頁名稱 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> <!-- 載入網站樣式表 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- 載入 Chart.js 繪製官方歷年折線圖 -->
+</head> <!-- 結束網頁標頭 -->
+<body> <!-- 開始網頁主體 -->
+<header class="topbar"> <!-- 建立網站頂端主視覺區 -->
+<div><p class="eyebrow">SDGs 3.2.2｜TAIWAN DATA</p><h1>新生兒死亡率管理系統</h1><p>官方統計自動同步・歷年趨勢分析・個案手動管理</p></div> <!-- 顯示系統名稱與功能摘要 -->
+<a class="button light" href="{{ url_for('add_record') }}">＋ 新增出生資料</a> <!-- 中文註解：保留新增出生資料入口。 -->
+<a class="button light" href="{{ url_for('global_data.global_home') }}">全球國家資料庫</a> <!-- 中文註解：新增全球國家歷年死亡率資料庫入口。 --> <!-- 提供新增個案入口 -->
+</header> <!-- 結束網站頂端區 -->
+<main class="container"> <!-- 建立主要內容容器 -->
+{% with messages = get_flashed_messages(with_categories=true) %} <!-- 取得後端傳來的成功或錯誤訊息 -->
+{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %} <!-- 逐筆顯示操作結果 -->
+{% endwith %} <!-- 結束提示訊息區 -->
+<section class="panel official-panel"> <!-- 建立官方資料同步資訊區 -->
+<div class="section-heading"><div><p class="eyebrow dark">GOVERNMENT OPEN DATA</p><h2>台灣官方統計資料同步</h2><p class="muted">來源：衛生福利部統計處 3.1-03 歷年統計表</p></div><span class="status {{ 'good' if sync_status.get('last_success') not in ['', '尚未成功', None] else 'neutral' }}">{{ '已有成功資料' if sync_status.get('last_success') not in ['', '尚未成功', None] else '尚未成功同步' }}</span></div> <!-- 顯示官方來源與同步狀態 -->
+<div class="sync-grid"><div><small>最後成功更新</small><strong>{{ sync_status.get('last_success', '尚未成功') }}</strong></div><div><small>資料筆數</small><strong>{{ official_rates|length }} 個年度</strong></div><div><small>最新官方年度</small><strong>{{ latest_official.year if latest_official else '尚無資料' }}</strong></div></div> <!-- 顯示同步時間、年度筆數及最新年度 -->
+<p class="hint">{{ sync_status.get('message', '系統啟動後會每日自動檢查一次；亦可按下方按鈕手動同步。') }}</p> <!-- 顯示最近一次同步結果 -->
+{% if sync_status.get('error') %}<details class="error-details"><summary>查看同步錯誤原因</summary><p>{{ sync_status.error }}</p></details>{% endif %} <!-- 有同步錯誤時提供錯誤細節 -->
+<div class="toolbar"><form method="POST" action="{{ url_for('sync_now') }}"><button class="button" type="submit">立即檢查官方最新資料</button></form><a class="button secondary" href="https://dep.mohw.gov.tw/dos/fp-5339-59467-113.html" target="_blank" rel="noopener">開啟衛福部資料來源 ↗</a></div> <!-- 提供手動同步與官方來源連結 -->
+<form class="upload-form" method="POST" action="{{ url_for('upload_official_file') }}" enctype="multipart/form-data"><label>若自動下載失敗，可匯入官方 XLSX／CSV：<input type="file" name="official_file" accept=".xlsx,.csv" required></label><button class="button secondary" type="submit">匯入官方統計檔</button></form> <!-- 提供官方檔案手動匯入備援 -->
+</section> <!-- 結束官方同步資訊區 -->
+<section class="cards"> <!-- 建立本機個案統計卡片區 -->
+<article class="stat-card"><span>本機活產登錄數</span><strong>{{ stats.births }}</strong><small>手動登錄個案</small></article> <!-- 顯示本機活產數 -->
+<article class="stat-card"><span>本機新生兒死亡數</span><strong>{{ stats.deaths }}</strong><small>出生後 0 至 27 天</small></article> <!-- 顯示本機新生兒死亡數 -->
+<article class="stat-card"><span>本機新生兒死亡率</span><strong>{% if stats.rate is not none %}{{ '%.2f'|format(stats.rate) }}‰{% else %}尚無法計算{% endif %}</strong><small>本機登錄資料計算，非全台官方值</small></article> <!-- 顯示本機樣本死亡率並明確標示口徑 -->
+<article class="stat-card"><span>高風險個案</span><strong>{{ stats.high_risk|length }}</strong><small>孕週未滿 37 週或體重未滿 2,500g</small></article> <!-- 顯示本機高風險個案數 -->
+</section> <!-- 結束本機統計卡片 -->
+<section class="panel target-panel"><div><h2>SDG 3.2.2 參考目標</h2><p>新生兒死亡率低於每 1,000 名活產嬰兒 12 例。</p></div><span class="status neutral">官方與本機數據分開呈現</span></section> <!-- 顯示 SDG 指標參考目標與口徑提醒 -->
+<section class="panel chart-panel"> <!-- 建立官方歷年趨勢折線圖區 -->
+<div class="section-heading"><div><p class="eyebrow dark">HISTORICAL TREND</p><h2>台灣歷年新生兒死亡率</h2><p class="muted">單位：每千名活產嬰兒（‰）</p></div>{% if latest_official %}<div class="latest-number"><small>最新官方資料</small><strong>{{ latest_official.year }} 年｜{{ '%.2f'|format(latest_official.rate) }}‰</strong>{% if rate_change is not none %}<small>較前一筆年度資料 {{ '%+.2f'|format(rate_change) }}‰</small>{% endif %}</div>{% endif %}</div> <!-- 顯示最新官方年度與較前年度差異 -->
+{% if official_rates %}<div class="chart-wrap"><canvas id="rateChart" aria-label="台灣歷年新生兒死亡率折線圖"></canvas></div>{% else %}<div class="empty-state">目前尚無官方歷年資料。請按「立即檢查官方最新資料」，或匯入衛福部 3.1-03 官方統計檔。</div>{% endif %} <!-- 有資料時顯示折線圖，無資料時提示匯入方式 -->
+<p class="hint">統計定義：{{ rate_definition }} 請以官方原始表格註釋為準；不同年度若定義或排除條件變更，應在比較時特別註明。</p> <!-- 說明官方死亡率計算口徑 -->
+{% if official_rates %}<div class="table-wrap"><table><thead><tr><th>統計年度</th><th>新生兒死亡率（‰）</th><th>死亡人數</th><th>資料來源</th></tr></thead><tbody>{% for item in official_rates|reverse %}<tr><td>{{ item.year }}</td><td><strong>{{ '%.3f'|format(item.rate) }}</strong></td><td>{{ item.deaths if item.deaths is not none else '官方表未解析' }}</td><td>衛福部統計處</td></tr>{% endfor %}</tbody></table></div>{% endif %} <!-- 列出每年官方數據供核對 -->
+</section> <!-- 結束歷年折線圖區 -->
+<section class="two-column"> <!-- 建立本機死亡分析雙欄區 -->
+<div class="panel"><h2>本機死亡日齡分析</h2><div class="mini-stats"><p>早期死亡（0–6 天）<b>{{ stats.early }}</b></p><p>晚期死亡（7–27 天）<b>{{ stats.late }}</b></p></div></div> <!-- 顯示本機早期與晚期死亡數 -->
+<div class="panel"><h2>本機死因統計</h2>{% if causes %}{% for cause, count in causes.items() %}<div class="bar-row"><span>{{ cause }}</span><div class="bar-track"><i style="width: {{ (count / stats.deaths * 100) if stats.deaths else 0 }}%"></i></div><b>{{ count }}</b></div>{% endfor %}{% else %}<p class="muted">目前尚無死亡原因資料。</p>{% endif %}</div> <!-- 顯示本機個案死因分布 -->
+</section> <!-- 結束本機死亡分析雙欄區 -->
+<section class="panel"><div class="section-heading"><h2>高風險新生兒追蹤</h2><span class="tag">孕週未滿 37 週或出生體重未滿 2,500g</span></div>{% if stats.high_risk %}<div class="table-wrap"><table><thead><tr><th>個案代號</th><th>地區</th><th>出生日期</th><th>孕週</th><th>出生體重</th></tr></thead><tbody>{% for item in stats.high_risk %}<tr><td>{{ item.case_code }}</td><td>{{ item.region }}</td><td>{{ item.birth_date }}</td><td>{{ item.gestational_weeks }} 週</td><td>{{ item.birth_weight }} g</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">目前沒有符合條件的高風險個案。</p>{% endif %}</section> <!-- 顯示本機高風險個案清單 -->
+<section class="panel"><h2>本機資料品質檢查</h2>{% if quality %}<ul class="problem-list">{% for problem in quality %}<li>{{ problem }}</li>{% endfor %}</ul>{% else %}<p class="success-text">目前未發現基本資料品質問題。</p>{% endif %}</section> <!-- 顯示本機資料品質檢查結果 -->
+<section class="panel"><div class="section-heading"><h2>個案資料管理</h2><a class="button secondary" href="{{ url_for('export_csv') }}">匯出個案 CSV</a></div>{% if records %}<div class="table-wrap"><table><thead><tr><th>個案代號</th><th>地區／機構</th><th>出生日期</th><th>類型</th><th>死亡資料</th><th>操作</th></tr></thead><tbody>{% for item in records %}<tr><td><strong>{{ item.case_code }}</strong></td><td>{{ item.region }}<small class="table-small">{{ item.facility }}</small></td><td>{{ item.birth_date }}</td><td>{{ item.birth_type }}</td><td>{% if item.death_date %}{{ item.death_date }}<small class="table-small">{{ item.age_days }} 日齡・{{ item.cause }}</small>{% else %}<span class="muted">尚未通報</span>{% endif %}</td><td class="actions">{% if item.birth_type == '活產' and not item.death_date %}<a href="{{ url_for('report_death', case_code=item.case_code) }}">死亡通報</a>{% endif %}{% if item.death_date %}<a href="{{ url_for('review_record', case_code=item.case_code) }}">個案審查</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">目前沒有個案，請先新增出生資料。</p>{% endif %}</section> <!-- 顯示個案管理清單 -->
+<footer>本系統為課程專題示範版；官方統計為年度公開資料，不是即時個案資料。請勿輸入真實姓名、身分證字號或其他可識別醫療個資。</footer> <!-- 顯示資料時效與隱私提醒 -->
+</main> <!-- 結束主要內容 -->
+<script> // 開始設定歷年折線圖
+const chartYears = {{ chart_years|tojson }}; // 取得後端傳入的官方年度陣列
+const chartRates = {{ chart_rates|tojson }}; // 取得後端傳入的官方死亡率陣列
+const chartCanvas = document.getElementById('rateChart'); // 取得折線圖畫布元素
+if (chartCanvas) { // 確認目前頁面有圖表畫布
+    new Chart(chartCanvas, { // 建立 Chart.js 折線圖
+        type: 'line', // 指定圖表類型為折線圖
+        data: { labels: chartYears, datasets: [{ label: '新生兒死亡率（‰）', data: chartRates, borderWidth: 3, tension: 0.25, fill: false, pointRadius: 4 }] }, // 設定年度、死亡率與線條外觀
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true } }, scales: { y: { beginAtZero: true, title: { display: true, text: '死亡率（‰）' } }, x: { title: { display: true, text: '統計年度（西元年）' } } } } // 設定圖表自適應與座標軸文字
+    }); // 結束建立折線圖
+} // 結束圖表畫布判斷
+</script> <!-- 結束圖表 JavaScript -->
+</body> <!-- 結束網頁主體 -->
+</html> <!-- 結束 HTML 文件 -->

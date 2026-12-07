@@ -1,0 +1,11 @@
+# Flask 用於建立網站與處理網頁請求
+Flask>=3.0,<4.0
+# Requests 用於下載衛生福利部公開統計檔案
+requests>=2.31,<3.0
+# BeautifulSoup 用於解析衛福部統計頁面的 Excel 下載連結
+beautifulsoup4>=4.12,<5.0
+# OpenPyXL 用於讀取官方 XLSX 歷年統計資料
+openpyxl>=3.1,<4.0
+
+# Gunicorn 是 Render Linux 雲端環境使用的正式 WSGI 網站伺服器
+gunicorn>=22.0,<24.0
